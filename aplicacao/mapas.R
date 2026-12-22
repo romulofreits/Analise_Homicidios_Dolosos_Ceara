@@ -5,11 +5,12 @@ library(ggspatial)
 library(viridis)
 library(readxl)
 library(mapview)
+library(shadowtext)
 
-homicidios_municipios = read_excel('BASES TRATADAS/homicidios_ceara_2009_2024.xlsx')
+homicidios_municipios = read_excel('/home/romulo/Documentos/analise-homicidios-dolosos-no-ceara/bases tratadas/homicidios_ceara_2009_2024.xlsx')
 
 # Número total de homicídios por zona e número por 100 mil habitantes 
-df_homicidios_zona = read_excel('BASES TRATADAS/homicidios_zona_2009_2024.xlsx')
+df_homicidios_zona = read_excel('/home/romulo/Documentos/analise-homicidios-dolosos-no-ceara/bases tratadas/homicidios_zona_2009_2024.xlsx')
 
 municipios_ce = geobr::read_municipality(code_muni = 'CE', year = 2022)
 
@@ -121,6 +122,7 @@ centroides_zonas = zonas_validas |>
   summarise(geometry = st_union(geometry), .groups = 'drop') |>
   st_centroid(of_largest_polygon = TRUE)
 
+
 # Adicionar coordenadas e códigos
 coords_zonas = st_coordinates(centroides_zonas)
 
@@ -128,10 +130,11 @@ centroides_zonas = cbind(centroides_zonas, coords_zonas) |>
   left_join(zona_codigos, by = 'zona') |> 
   mutate(Y = ifelse(codigo_zona == '1', Y + 0.4, Y))
 
-  
+
+# mapa de calor com a distribuição dos homicídios por região integrada de segurança
 mapa_risp = ggplot(zonas_com_dados) +
   geom_sf(aes(fill = total_homicidios), color = 'white', size = 0.2) +
-  facet_wrap(~ ano) +
+  facet_wrap(~ ano, nrow = 4) +
   scale_fill_gradientn(
     colours = c('grey90', 'grey70', 'grey50', 'grey30', 'black'),
     na.value = 'transparent',
@@ -174,6 +177,7 @@ mapa_risp = ggplot(zonas_com_dados) +
     plot.margin = margin(t = 5, r = 5, b = 5, l = 5)
   )
 
+
 ggsave(
   filename = 'mapa_risp.pdf',
   plot = mapa_risp,
@@ -184,8 +188,109 @@ ggsave(
   device = cairo_pdf  # usa Cairo para melhor compatibilidade com curvas e fontes no LaTeX
 )
 
+# salvando em formato svg
+ggsave(
+  filename = "mapa_risp.svg",
+  plot = mapa_risp,
+  width = 12,
+  height = 10,
+  units = "in",
+  device = "svg"
+)
 
+# salvando em formato tiff
+ggsave(
+  filename = "mapa_risp.tiff",
+  plot = mapa_risp,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 600,
+  device = "tiff"
+)
 
+# salvando em formato png
+ggsave(
+  filename = "mapa_risp.png",
+  plot = mapa_risp,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 600,
+  device = "png"
+)
+
+scale_fill_viridis_c(
+  option = 'inferno',     # você também pode testar: 'magma', 'plasma', 'cividis'
+  direction = -1,         # -1 deixa valores altos mais escuros
+  na.value = 'gray90',
+  name = 'Total de\nhomicídios',
+  limits = c(0, 2000),
+  breaks = c(0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000),
+  guide = guide_colorbar(
+    barwidth = 0.5,
+    barheight = 12,
+    title.position = 'top'
+  )
+)
+
+# mapa colorido
+mapa_risp_color = ggplot(zonas_com_dados) +
+  geom_sf(aes(fill = total_homicidios), color = 'white', size = 0.2) +
+  facet_wrap(~ ano, nrow = 4) +
+  scale_fill_viridis_c(
+    option = 'inferno',     # você também pode testar: 'magma', 'plasma', 'cividis'
+    direction = -1,         # -1 deixa valores altos mais escuros
+    na.value = 'gray90',
+    name = 'Total de\nhomicídios',
+    limits = c(0, 2000),
+    breaks = c(0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000),
+    guide = guide_colorbar(
+      barwidth = 0.5,
+      barheight = 12,
+      title.position = 'top'
+    )
+  ) +
+  shadowtext::geom_shadowtext(
+    data = centroides_zonas,
+    aes(x = X, y = Y, label = codigo_zona),
+    color = 'white',      # cor do texto
+    bg.color = 'black',    # cor do contorno
+    bg.r = 0.1,
+    size = 3.5,
+    fontface = 'bold'
+  ) +
+  labs(
+    title = NULL,
+    subtitle = NULL,
+    x = NULL, y = NULL
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.x = element_blank(),  # remove grade vertical
+    panel.grid.major.y = element_line(color = 'grey80', size = 0.3),
+    panel.grid.minor = element_blank(),
+    axis.text.x = element_blank(),       # remove coordenadas X
+    axis.text.y = element_text(size = 8),
+    axis.ticks.x = element_blank(),
+    axis.ticks.y = element_line(size = 0.2, color = 'grey70'),
+    strip.text = element_text(size = 10, face = 'bold'),
+    legend.title = element_text(size = 9, face = 'bold'),
+    legend.text = element_text(size = 8),
+    legend.position = 'right',
+    plot.margin = margin(t = 5, r = 5, b = 5, l = 5)
+  )
+
+# salvando em formato png
+ggsave(
+  filename = "mapa_risp_color.png",
+  plot = mapa_risp_color,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 600,
+  device = "png"
+)
 
 
 
@@ -236,7 +341,7 @@ centroides_ais = cbind(ais_union, coords) |>
 # 5. Gerar o mapa
 mapa_ais_interior_norte = ggplot(ais_com_dados) +
   geom_sf(aes(fill = total_homicidios), color = 'white', size = 0.2) +
-  facet_wrap(~ ano) +
+  facet_wrap(~ ano, nrow = 4) +
   scale_fill_gradientn(
     colours = c("grey95", "grey80", "grey60", "grey40", "black"),
     na.value = 'transparent',
@@ -278,7 +383,7 @@ mapa_ais_interior_norte = ggplot(ais_com_dados) +
     data = centroides_ais,
     aes(x = X, y = Y, label = label),
     color = "white",       # cor do texto
-    bg.color = "gray",    # cor do contorno
+    bg.color = "black",    # cor do contorno
     bg.r = 0.1,            # raio do contorno (ajuste se quiser mais espesso)
     size = 3.5,
     fontface = "bold"
@@ -294,6 +399,42 @@ ggsave(
   dpi = 600,        # DPI alto garante boa qualidade para raster (opcional em PDF)
   device = cairo_pdf  # usa Cairo para melhor compatibilidade com curvas e fontes no LaTeX
 )
+
+
+ggsave(
+  filename = "mapa_ais_interior_norte.svg",
+  plot = mapa_ais_interior_norte,
+  width = 12,
+  height = 10,
+  units = "in",
+  device = "svg"
+)
+
+# salvando em formato tiff
+ggsave(
+  filename = "mapa_ais_interior_norte.tiff",
+  plot = mapa_ais_interior_norte,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 600,
+  device = "tiff"
+)
+
+# salvando em formato png
+ggsave(
+  filename = "mapa_ais_interior_norte.png",
+  plot = mapa_ais_interior_norte,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 600,
+  device = "png"
+)
+
+
+
+
 
 
 
@@ -388,7 +529,7 @@ mapa_ais_interior_norte_color = ggplot(
   ais_com_dados  # Sem filtro de ano
 ) +
   geom_sf(aes(fill = total_homicidios), color = 'white', size = 0.2) +
-  facet_wrap(~ ano, nrow = 3) +
+  facet_wrap(~ ano, nrow = 4) +
   scale_fill_viridis_c(
     option = 'inferno',
     direction = -1,
@@ -438,6 +579,16 @@ mapa_ais_interior_norte_color = ggplot(
   )
 
 
+# salvando em formato png
+ggsave(
+  filename = "mapa_ais_interior_norte_color.png",
+  plot = mapa_ais_interior_norte_color,
+  width = 12,
+  height = 10,
+  units = "in",
+  dpi = 600,
+  device = "png"
+)
 
 
 
