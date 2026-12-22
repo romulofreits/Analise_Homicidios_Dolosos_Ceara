@@ -4,13 +4,11 @@
 ![Período](https://img.shields.io/badge/Período-2009--2024-blue)
 ![Artigo](https://img.shields.io/badge/Artigo-Aceito%20na%20RBSP-success)
 
-**Autores:** Romulo Barros de Freitas e Gualberto Segundo Agamez Montalvo.
-
 ## Sobre o projeto
 
 Este projeto investiga a distribuição espacial, o perfil das vítimas e as tendências temporais dos homicídios dolosos no estado do Ceará entre 2009 e 2024, com ênfase nas disparidades regionais e no processo de interiorização da violência.
 
-A pesquisa utiliza microdados oficiais disponibilizados pela Superintendência de Pesquisa e Estratégia de Segurança Pública (Supesp), vinculada à Secretaria da Segurança Pública e Defesa Social do Ceará (SSPDS).
+A pesquisa utiliza dados oficiais disponibilizados pela Superintendência de Pesquisa e Estratégia de Segurança Pública (Supesp), vinculada à Secretaria da Segurança Pública e Defesa Social do Ceará (SSPDS).
 
 O artigo resultante desta pesquisa foi **aceito para publicação na Revista Brasileira de Segurança Pública (RBSP)**. Resultados do projeto também foram apresentados no Encontro Paraibano de Estatística (EPBEST) e nos Encontros Universitários da Universidade Federal do Ceará (UFC), ambos em 2025.
 
@@ -172,8 +170,4 @@ analise-homicidios-dolosos-no-ceara/
 
 R · ggplot2 · dplyr · Estatística descritiva · Séries temporais · Visualização geográfica
 
-## Autores
-
-- Romulo Barros de Freitas
-- Gualberto Segundo Agamez Montalvo
 
